@@ -337,3 +337,127 @@ img.planet-card { width: 184px; height: 184px; top: 13px; background: none !impo
   .hero { padding-top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Дополнительные улучшения этапа 3.1 */
+.select-control select,
+.booking-passenger-control select {
+  background: #102033;
+  color: var(--text);
+}
+
+.select-control select option,
+.booking-passenger-control select option {
+  background: #102033;
+  color: var(--text);
+}
+
+.flight-card {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr auto;
+  gap: 18px;
+  align-items: start;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.flight-route h3,
+.ticket-card-header h3 {
+  margin-bottom: 6px;
+}
+
+.ticket-card-header,
+.ticket-card-details,
+.ticket-card-footer,
+.ticket-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.ticket-card-footer {
+  align-items: end;
+}
+
+.ticket-card-highlight {
+  border-color: rgba(74, 219, 211, .7);
+  box-shadow: 0 0 0 1px rgba(74, 219, 211, .25), 0 16px 44px rgba(0, 0, 0, .25);
+}
+
+.ticket-note {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ticket-actions {
+  margin-top: 6px;
+}
+
+.ticket-cancel {
+  justify-self: start;
+}
+
+@media (max-width: 720px) {
+  .main-nav {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    font-size: 11px;
+    padding-bottom: 4px;
+  }
+
+  .header-inner {
+    height: auto;
+    min-height: 70px;
+    padding-block: 10px;
+    align-items: start;
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .header-ticket-link {
+    margin-left: auto;
+  }
+}
+/* Компактная выдача, явный выбор тарифа и схема мест. */
+.results { gap: 10px; }
+.flight-card { grid-template-columns: minmax(120px,.8fr) minmax(170px,1fr) minmax(270px,1.65fr) auto; gap: 14px; padding: 14px 16px; align-items: center; }
+.flight-route h3 { font-size: 19px; margin: 0; }
+.flight-route .flight-type { color: var(--cyan); font-weight: 650; }
+.flight-details { gap: 6px; }
+.flight-fact { display: grid; gap: 1px; }
+.flight-fact span, .fare-caption { color: var(--muted); font-size: 11px; }
+.flight-fact strong { font-size: 13px; font-weight: 650; color: var(--text); }
+.flight-fare-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+.flight-fare-choice { display: flex; align-items: center; gap: 5px; padding: 7px 5px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.flight-fare-choice:has(input:checked) { border-color: var(--cyan); background: rgba(74,219,211,.12); }
+.flight-fare-choice input, .fare-option input { accent-color: var(--cyan); flex-shrink: 0; }
+.flight-fare-choice span { display: grid; gap: 3px; }
+.flight-fare-choice strong { font-size: 12px; }
+.flight-fare-choice small { font-size: 10px; white-space: nowrap; color: var(--cyan); }
+.flight-card .select-ticket { padding: 10px 13px; font-size: 12px; }
+.fare-option input { opacity: 1; pointer-events: auto; top: 14px; right: 12px; width: 18px; height: 18px; }
+.fare-card { min-height: 120px; padding: 12px 30px 12px 12px; }
+.fare-top { margin-bottom: 8px; }
+.booking-summary { min-height: 0; padding: 12px; margin-bottom: 16px; }
+.seat-block { margin-bottom: 22px; }
+.seat-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.seat-legend-selected { color: var(--cyan); }
+.seat-map { display: grid; grid-template-columns: repeat(4, minmax(42px,65px)); gap: 7px; width: fit-content; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #08111e; }
+.seat-button { border: 1px solid #54718c; color: var(--text); background: #19304a; border-radius: 7px; min-height: 39px; cursor: pointer; font-weight: 600; }
+.seat-button:nth-child(4n+2) { margin-right: 7px; }
+.seat-button:nth-child(4n+3) { margin-left: 7px; }
+.seat-button[aria-pressed=true] { border-color: var(--cyan); color: #061521; background: var(--cyan); }
+.seat-button:disabled { opacity: .48; cursor: not-allowed; }
+.seat-button.seat-taken { background: #39414d; color: #c9cbd0; }
+#seat-summary { font-size: 13px; margin-top: 9px; color: var(--cyan); }
+.ticket-card { grid-template-columns: 1fr 2fr 1fr; gap: 12px; padding: 15px; }
+.ticket-card-details { gap: 4px; }
+.ticket-actions { grid-column: 1 / -1; }
+.ticket-cancel { color: #ffb8b8; border: 1px solid #a35460; background: #49232d; padding: 8px 13px; min-height: 36px; }
+.ticket-confirmation { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ticket-confirmation[hidden], .ticket-cancel[hidden] { display: none; }
+.ticket-status:not(:empty) { color: var(--cyan); margin-bottom: 12px; }
+@media (max-width: 1000px) { .flight-card { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .flight-card, .ticket-card { grid-template-columns: 1fr; } .flight-fare-choices { grid-template-columns: repeat(3,minmax(0,1fr)); } }

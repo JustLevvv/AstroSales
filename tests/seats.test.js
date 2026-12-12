@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { findFlightById } from '../src/flights.js';
+import { cabinSeats, occupiedSeats, assignSeats } from '../src/seats.js';
+import { getTotalPrice } from '../src/booking.js';
+const mars = findFlightById('mars'), titan = findFlightById('titan');
+test('specific seats retain original control price',()=>assert.equal(getTotalPrice({flight:mars,fareClass:'business',passengers:2,extras:{spaceMenu:true},selectedSeats:['1A','1B']}),68280));
+test('automatic assignment is free and does not overlap reserved seats',()=>{assert.equal(cabinSeats(mars).length,18); assert.deepEqual(assignSeats(titan,[{destinationId:'titan',passengers:1,seats:['1B']}],[],1),['1A']); assert.equal(getTotalPrice({flight:mars,fareClass:'business',passengers:2}),67800);});
+test('occupied or duplicate seats cannot be booked',()=>{assert.throws(()=>assignSeats(titan,[{destinationId:'titan',passengers:1,seats:['1A']}],['1A'],1));assert.throws(()=>assignSeats(titan,[],['1A','1A'],2));assert.throws(()=>assignSeats(titan,[],['9A'],1));});
+test('legacy tickets occupy seats and cancellation restores them',()=>{assert.equal(occupiedSeats(titan,[{destinationId:'titan',passengers:2}]).size,2);assert.throws(()=>assignSeats(titan,[{destinationId:'titan',passengers:2}],[],1));assert.deepEqual(assignSeats(titan,[],['1B'],2),['1B','1A']);});

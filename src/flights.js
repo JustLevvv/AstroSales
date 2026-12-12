@@ -14,6 +14,7 @@ export const flights = [
     tagline: "Маленький шаг для человека, большой отпуск для вас.",
     durationDays: 3,
     departureTimeUtc: "09:00",
+    departureDateUtc: "2027-04-05T09:00:00Z",
     spacecraft: "SpaceX Starship",
     availableSeats: 12,
     prices: { economy: 2900, business: 5200, vip: 9900 }
@@ -27,6 +28,7 @@ export const flights = [
     tagline: "Красиво снаружи. Очень жарко внутри планеты.",
     durationDays: 45,
     departureTimeUtc: "11:30",
+    departureDateUtc: "2027-04-08T11:30:00Z",
     spacecraft: "SpaceX Starship",
     availableSeats: 8,
     prices: { economy: 14500, business: 25900, vip: 49000 }
@@ -40,6 +42,7 @@ export const flights = [
     tagline: "Красная планета. Красивые перспективы.",
     durationDays: 90,
     departureTimeUtc: "14:00",
+    departureDateUtc: "2027-04-12T14:00:00Z",
     spacecraft: "SpaceX Starship",
     availableSeats: 18,
     prices: { economy: 18900, business: 33900, vip: 64900 }
@@ -53,6 +56,7 @@ export const flights = [
     tagline: "Океан, который скрывается подо льдом.",
     durationDays: 180,
     departureTimeUtc: "16:30",
+    departureDateUtc: "2027-04-18T16:30:00Z",
     spacecraft: "SpaceX Starship",
     availableSeats: 5,
     prices: { economy: 39900, business: 71900, vip: 129000 }
@@ -66,6 +70,7 @@ export const flights = [
     tagline: "Другой мир. Буквально.",
     durationDays: 120,
     departureTimeUtc: "19:00",
+    departureDateUtc: "2027-04-15T19:00:00Z",
     spacecraft: "SpaceX Starship",
     availableSeats: 2,
     prices: { economy: 52000, business: 93000, vip: 169000 }

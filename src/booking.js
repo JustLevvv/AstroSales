@@ -1,9 +1,10 @@
+import { SEAT_SELECTION_PRICE } from "./seats.js";
 import { flights, findFlightById } from "./flights.js";
 
 export const MAX_PASSENGERS = 4;
 
 export const extrasCatalog = {
-  panoramicSeat: { name: "Панорамное место", price: 150 },
+  panoramicSeat: { name: "Панорамное место", price: SEAT_SELECTION_PRICE },
   spaceMenu: { name: "Космическое меню", price: 90 },
   zeroG: { name: "Zero-G Experience", price: 400 }
 };
@@ -14,45 +15,37 @@ export const fareClasses = {
   vip: "VIP"
 };
 
-/**
- * Допустимо целое число пассажиров от 1 до MAX_PASSENGERS включительно.
- */
 export function validatePassengerCount(passengers) {
   return Number.isInteger(passengers) && passengers >= 1 && passengers <= MAX_PASSENGERS;
 }
 
-/**
- * Ищет направление по id или все направления при destinationId === "all".
- * sortBy: "price" (эконом по возрастанию), "duration" (длительность по возрастанию)
- * или "none". Возвращаемый массив новый — исходные данные не сортируются на месте.
- */
-export function searchFlights({ destinationId, passengers, sortBy = "none" } = {}) {
+export function searchFlights({ destinationId, passengers, sortBy = "none", catalog = flights } = {}) {
   if (!validatePassengerCount(passengers)) return [];
 
-  const results = flights.filter(flight =>
+  const results = catalog.filter(flight =>
     (destinationId === "all" || flight.id === destinationId) && flight.availableSeats >= passengers
   );
 
-  if (sortBy === "departure") return results.sort((a, b) => a.departureTimeUtc.localeCompare(b.departureTimeUtc));
+  if (sortBy === "departure") {
+    return [...results].sort((a, b) => {
+      const aValue = a.departureDateUtc ?? `${a.departureTimeUtc}`;
+      const bValue = b.departureDateUtc ?? `${b.departureTimeUtc}`;
+      return String(aValue).localeCompare(String(bValue));
+    });
+  }
 
   if (sortBy === "price") {
     return [...results].sort((a, b) => a.prices.economy - b.prices.economy);
   }
+
   if (sortBy === "duration") {
     return [...results].sort((a, b) => a.durationDays - b.durationDays);
   }
+
   return [...results];
 }
 
-/**
- * Считает цену в SC. extras — объект с boolean-флагами:
- * { panoramicSeat: true, spaceMenu: true, zeroG: false }.
- * Каждая выбранная услуга тарифицируется на одного пассажира.
- *
- * Выбрасывает понятную ошибку при неизвестном рейсе/тарифе, неверном числе
- * пассажиров или некорректном формате дополнительных услуг.
- */
-export function getTotalPrice({ flight, fareClass, passengers, extras = {} } = {}) {
+export function getTotalPrice({ flight, fareClass, passengers, extras = {}, selectedSeats = [] } = {}) {
   if (!Object.hasOwn(fareClasses, fareClass)) {
     throw new TypeError(`Неизвестный тариф: ${String(fareClass)}`);
   }
@@ -80,17 +73,17 @@ export function getTotalPrice({ flight, fareClass, passengers, extras = {} } = {
     if (isSelected) extrasPricePerPassenger += extrasCatalog[extraId].price;
   }
 
-  return (canonicalFlight.prices[fareClass] + extrasPricePerPassenger) * passengers;
+  if (!Array.isArray(selectedSeats) || new Set(selectedSeats).size !== selectedSeats.length || selectedSeats.length > passengers || selectedSeats.some(s => typeof s !== 'string')) throw new Error('Некорректный выбор мест.');
+  if (selectedSeats.length && extras.panoramicSeat) throw new Error('Нельзя одновременно выбрать конкретные места и прежнюю услугу панорамного места.');
+  return (canonicalFlight.prices[fareClass] + extrasPricePerPassenger) * passengers + selectedSeats.length * SEAT_SELECTION_PRICE;
 }
 
-/**
- * Проверяет данные будущего бронирования.
- * Возвращает { valid: boolean, errors: string[] }; не выбрасывает ошибки
- * из-за обычных ошибок пользовательского ввода.
- */
 export function validateBooking({ flight, fareClass, passengers } = {}) {
   const errors = [];
   const canonicalFlight = flight?.id ? findFlightById(flight.id) : undefined;
+  const availableSeats = Number.isFinite(flight?.availableSeats)
+    ? flight.availableSeats
+    : canonicalFlight?.availableSeats;
 
   if (!canonicalFlight) {
     errors.push("Выбранное направление не найдено.");
@@ -102,8 +95,8 @@ export function validateBooking({ flight, fareClass, passengers } = {}) {
 
   if (!validatePassengerCount(passengers)) {
     errors.push(`Выберите количество пассажиров: от 1 до ${MAX_PASSENGERS}.`);
-  } else if (canonicalFlight && canonicalFlight.availableSeats < passengers) {
-    errors.push(`Недостаточно мест: доступно ${canonicalFlight.availableSeats}, пассажиров — ${passengers}.`);
+  } else if (canonicalFlight && availableSeats < passengers) {
+    errors.push(`Недостаточно мест: доступно ${availableSeats}, пассажиров — ${passengers}.`);
   }
 
   return { valid: errors.length === 0, errors };
