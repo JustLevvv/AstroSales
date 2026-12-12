@@ -19,8 +19,13 @@ function createDestinationCard(flight) {
   const art = document.createElement("div");
   art.className = "destination-art";
   art.setAttribute("aria-hidden", "true");
-  const planet = document.createElement("span");
+  const planet = document.createElement("img");
   planet.className = "planet-card";
+  planet.src = `./assets/planets/${flight.id}.svg`;
+  planet.alt = "";
+  planet.width = 256; planet.height = 256;
+  planet.loading = "lazy";
+  planet.addEventListener("error", () => { const fallback = document.createElement("span"); fallback.className = "planet-card planet-fallback"; planet.replaceWith(fallback); }, { once: true });
   art.append(planet);
 
   const content = document.createElement("div");
@@ -70,7 +75,7 @@ function element(tag, text, className) {
 const money = value => `${formatPrice(value)} SC`;
 
 function init() {
-  const ids = ['destination','origin','passengers','search-form','destinations-grid','results','results-section','no-results','sort-select','booking-modal','booking-summary','extras-options','booking-confirm','booking-cancel','booking-passengers','booking-error','total-price','my-tickets-section','ticket-list','empty-tickets','status-message','flight-card-template'];
+  const ids = ['destination','origin','passengers','search-form','destinations-grid','results','results-section','results-title','results-context','no-results','sort-select','booking-modal','booking-summary','extras-options','booking-confirm','booking-cancel','booking-passengers','booking-error','total-price','my-tickets-section','ticket-list','empty-tickets','status-message','flight-card-template'];
   const ui = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
   const missing = ids.filter(id => !ui[id]);
   if (missing.length) { console.error(`SpaceSales: отсутствуют обязательные элементы: ${missing.join(', ')}`); return; }
@@ -101,6 +106,8 @@ function init() {
   function renderResults() {
     if (!lastSearch) return;
     const results = searchFlights({ ...lastSearch, sortBy: ui['sort-select'].value });
+    ui['results-title'].textContent = lastSearch.destinationId === 'all' ? 'Ближайшие рейсы' : 'Результаты поиска';
+    ui['results-context'].textContent = `Найдено: ${results.length} · Пассажиров: ${lastSearch.passengers}. Демонстрационное расписание, UTC.`;
     ui.results.replaceChildren();
     ui['no-results'].hidden = results.length !== 0;
     for (const flight of results) {
@@ -109,7 +116,7 @@ function init() {
       card.querySelector('.flight-details').append(element('p', `Отправление: ${flight.departureTimeUtc} UTC`), element('p', `В пути: ${flight.durationDays} дн.`), element('p', `Свободных мест: ${flight.availableSeats}`));
       const fares = card.querySelector('.flight-fares');
       for (const [key, name] of Object.entries(fareClasses)) {
-        const button = element('button', `${name} · ${money(flight.prices[key])}`, 'button button-secondary');
+        const button = element('button', `${name} · ${money(flight.prices[key])} / чел.`, 'button button-secondary');
         button.type = 'button';
         button.addEventListener('click', () => openBooking(flight, key));
         fares.append(button);
@@ -121,9 +128,13 @@ function init() {
   ui['search-form'].addEventListener('submit', event => {
     event.preventDefault();
     const passengers = Number(ui.passengers.value);
-    if (!validatePassengerCount(passengers) || !flights.some(f => f.id === ui.destination.value)) {
-      lastSearch = null; ui.results.replaceChildren(); ui['no-results'].hidden = true;
-      status('Выберите направление и целое число пассажиров от 1 до 4.', true); return;
+    const directionValid = ui.destination.value === 'all' || flights.some(f => f.id === ui.destination.value);
+    const countValid = validatePassengerCount(passengers);
+    if (!directionValid || !countValid) {
+      const message = !directionValid ? 'Выберите направление или вариант «Все направления».' : 'Выберите количество пассажиров от 1 до 4.';
+      status(message, true);
+      ui[!directionValid ? 'destination' : 'passengers'].focus();
+      return;
     }
     lastSearch = { destinationId: ui.destination.value, passengers };
     status(''); renderResults();
@@ -208,6 +219,8 @@ function init() {
   for (const link of document.querySelectorAll('a[href="#my-tickets-section"]')) link.addEventListener('click', renderTickets);
   window.addEventListener('hashchange', () => { if (location.hash === '#my-tickets-section') renderTickets(); });
   window.addEventListener('storage', renderTickets);
+  lastSearch = { destinationId: 'all', passengers: 1 };
+  renderResults();
   renderTickets();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

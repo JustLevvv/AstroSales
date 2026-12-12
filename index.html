@@ -18,7 +18,7 @@
         <span>Space<span>Sales</span></span>
       </a>
       <nav class="main-nav" aria-label="Основная навигация">
-        <a href="#home">Главная</a><a href="#destinations">Направления</a><a href="#my-tickets-section">Мои билеты</a>
+        <a href="#home">Главная</a><a href="#destinations">Направления</a><a href="#results-section">Рейсы</a><a href="#my-tickets-section">Мои билеты</a>
       </nav>
       <a class="header-ticket-link" href="#my-tickets-section"><span aria-hidden="true">⌁</span><span>Мои билеты</span></a>
     </div>
@@ -52,13 +52,13 @@
           <span class="route-arrow" aria-hidden="true">→</span>
           <div class="field-group">
             <label for="destination">Куда</label>
-            <div class="field-control select-control"><span class="field-icon" aria-hidden="true">✦</span><select id="destination" name="destination" required><option value="">Выберите направление</option></select></div>
+            <div class="field-control select-control"><span class="field-icon" aria-hidden="true">✦</span><select id="destination" name="destination" required><option value="" disabled>Выберите направление</option><option value="all" selected>Все направления</option></select></div>
           </div>
           <div class="field-group field-passengers">
             <label for="passengers">Пассажиры</label>
             <div class="field-control select-control"><span class="field-icon" aria-hidden="true">♙</span><select id="passengers" name="passengers"><option value="1">1 пассажир</option><option value="2">2 пассажира</option><option value="3">3 пассажира</option><option value="4">4 пассажира</option></select></div>
           </div>
-          <button class="button button-primary search-button" type="submit"><span aria-hidden="true">⌕</span> Найти космический рейс</button>
+          <button class="button button-primary search-button" type="submit"><span aria-hidden="true">⌕</span> Найти рейсы</button>
         </form>
       </div>
     </section>
@@ -75,8 +75,8 @@
     <section class="section results-section" id="results-section" aria-labelledby="results-title">
       <div class="container">
         <div class="results-toolbar">
-          <div><p class="eyebrow"><span></span> Доступные рейсы</p><h2 id="results-title">Результаты поиска</h2></div>
-          <div class="sort-control"><label for="sort-select">Сортировать</label><div class="select-control sort-select-control"><select id="sort-select" name="sort"><option value="none">По умолчанию</option><option value="price">Сначала дешевле</option><option value="duration">Сначала быстрее</option></select></div></div>
+          <div><p class="eyebrow"><span></span> Доступные рейсы</p><h2 id="results-title">Ближайшие рейсы</h2><p id="results-context" class="results-context">Демонстрационное расписание на условный день, время UTC.</p></div>
+          <div class="sort-control"><label for="sort-select">Сортировать</label><div class="select-control sort-select-control"><select id="sort-select" name="sort"><option value="departure">По времени отправления (UTC)</option><option value="price">Сначала дешевле</option><option value="duration">Сначала быстрее</option></select></div></div>
         </div>
         <div class="results" id="results" aria-live="polite"></div>
         <div class="empty-state no-results" id="no-results" hidden><span class="empty-state-icon" aria-hidden="true">⌕</span><h3>Подходящих рейсов пока нет</h3><p>Попробуйте выбрать другое направление или изменить количество пассажиров.</p></div>
@@ -94,7 +94,7 @@
     </section>
     <section class="section tickets-section" id="my-tickets-section" aria-labelledby="tickets-title">
       <div class="container">
-        <div class="section-heading tickets-heading"><div><p class="eyebrow"><span></span> Личный кабинет</p><h2 id="tickets-title">Мои билеты</h2></div><p>Здесь появятся ваши подтверждённые космические путешествия.</p></div>
+        <div class="section-heading tickets-heading"><div><p class="eyebrow"><span></span> Ваши путешествия</p><h2 id="tickets-title">Мои билеты</h2></div><p>Здесь появятся ваши подтверждённые космические путешествия.</p></div>
         <div class="ticket-list" id="ticket-list" aria-live="polite"></div>
         <div class="empty-state" id="empty-tickets"><div class="empty-orbit" aria-hidden="true"><span></span></div><h3>Пока вы не покинули Землю</h3><p>Самое время выбрать первый маршрут.</p><a class="button button-secondary" href="#destinations">Выбрать направление</a></div>
       </div>
@@ -104,7 +104,7 @@
     <div class="container footer-main">
       <a class="brand" href="#home" aria-label="SpaceSales — на главную"><span class="brand-mark" aria-hidden="true"><span></span></span><span>Space<span>Sales</span></span></a>
       <p>Космос ближе, чем кажется.<br>Особенно по акции.</p>
-      <nav aria-label="Навигация в подвале"><a href="#home">Главная</a><a href="#destinations">Направления</a><a href="#my-tickets-section">Мои билеты</a></nav>
+      <nav aria-label="Навигация в подвале"><a href="#home">Главная</a><a href="#destinations">Направления</a><a href="#results-section">Рейсы</a><a href="#my-tickets-section">Мои билеты</a></nav>
     </div>
     <div class="container footer-bottom"><p>© 2026 SpaceSales. Учебный демонстрационный проект.</p><p>Все рейсы, цены и характеристики вымышлены. SpaceX Starship упоминается исключительно в демонстрационных целях.</p></div>
   </footer>
@@ -117,7 +117,7 @@
         <legend>Выберите тариф</legend>
         <label class="fare-option"><input type="radio" name="fare" value="economy" checked><span class="fare-card"><span class="fare-top"><strong>Эконом</strong><small>Разумный старт</small></span><span>Стандартное место, ручная кладь, общая зона отдыха и стандартное питание.</span></span></label>
         <label class="fare-option"><input type="radio" name="fare" value="business"><span class="fare-card"><span class="fare-top"><strong>Бизнес</strong><small>Больше пространства</small></span><span>Приоритетная посадка, расширенное меню и доступ в бизнес-зону.</span></span></label>
-        <label class="fare-option"><input type="radio" name="fare" value="vip"><span class="fare-card"><span class="fare-top"><strong>VIP</strong><small>Личная орбита</small></span><span>Индивидуальная каюта, панорамное окно, премиальное питание, персональное обслуживание и приватная зона.</span></span></label>
+        <label class="fare-option"><input type="radio" name="fare" value="vip"><span class="fare-card"><span class="fare-top"><strong>VIP</strong><small>Личная орбита</small></span><span>Индивидуальная каюта, премиальное питание, персональное обслуживание и приватная зона.</span></span></label>
       </fieldset>
       <fieldset class="extras-block">
         <legend>Дополнительные услуги</legend>

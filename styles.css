@@ -313,3 +313,27 @@ fieldset legend { margin-bottom: 14px; font-weight: 700; }
 .button:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 900px) { .flight-card { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .flight-card { grid-template-columns: 1fr; } }
+
+/* Уточнение интерфейса: стабильная навигация, читаемые нативные списки. */
+body { overflow-x: clip; }
+html { scroll-padding-top: 96px; }
+.site-header { position: sticky; top: 0; inset: auto; top: 0; z-index: 20; background: rgba(6,13,24,.96); backdrop-filter: blur(16px); }
+.hero { padding-top: 70px; }
+select, select option, select optgroup { color-scheme: dark; color: #f6f9fc; background-color: #14263c; }
+select option:disabled { color: #a4b5c8; }
+.field-control select, .sort-control select, .booking-passenger-control select { background-color: #14263c; }
+.field-control select:focus, .sort-control select:focus { background-color: #14263c; }
+.results-context { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.destination-art { height: 210px; background: radial-gradient(ellipse at 50% 65%, #172b42 0%, #09131f 58%, #060d18 100%); }
+img.planet-card { width: 184px; height: 184px; top: 13px; background: none !important; box-shadow: none; border-radius: 0; object-fit: contain; }
+.planet-fallback { top: 48px; }
+.field-group { min-width: 0; }
+@media (max-width: 980px) { .hero { padding-top: 50px; } .main-nav { gap: 18px; } }
+@media (max-width: 720px) {
+  html { scroll-padding-top: 106px; }
+  .header-inner { height: auto; min-height: 84px; padding-block: 10px; flex-wrap: wrap; gap: 8px; }
+  .header-ticket-link { display: none; }
+  .main-nav { display: flex; width: 100%; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .hero { padding-top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

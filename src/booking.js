@@ -22,17 +22,18 @@ export function validatePassengerCount(passengers) {
 }
 
 /**
- * Ищет одно направление по id и возвращает его, если хватает мест.
+ * Ищет направление по id или все направления при destinationId === "all".
  * sortBy: "price" (эконом по возрастанию), "duration" (длительность по возрастанию)
  * или "none". Возвращаемый массив новый — исходные данные не сортируются на месте.
  */
 export function searchFlights({ destinationId, passengers, sortBy = "none" } = {}) {
   if (!validatePassengerCount(passengers)) return [];
 
-  const flight = findFlightById(destinationId);
-  if (!flight || flight.availableSeats < passengers) return [];
+  const results = flights.filter(flight =>
+    (destinationId === "all" || flight.id === destinationId) && flight.availableSeats >= passengers
+  );
 
-  const results = [flight];
+  if (sortBy === "departure") return results.sort((a, b) => a.departureTimeUtc.localeCompare(b.departureTimeUtc));
 
   if (sortBy === "price") {
     return [...results].sort((a, b) => a.prices.economy - b.prices.economy);
@@ -56,7 +57,7 @@ export function getTotalPrice({ flight, fareClass, passengers, extras = {} } = {
     throw new TypeError(`Неизвестный тариф: ${String(fareClass)}`);
   }
   if (!validatePassengerCount(passengers)) {
-    throw new RangeError(`Количество пассажиров должно быть целым числом от 1 до ${MAX_PASSENGERS}.`);
+    throw new RangeError(`Выберите количество пассажиров: от 1 до ${MAX_PASSENGERS}.`);
   }
 
   const canonicalFlight = flight?.id ? findFlightById(flight.id) : undefined;
@@ -100,7 +101,7 @@ export function validateBooking({ flight, fareClass, passengers } = {}) {
   }
 
   if (!validatePassengerCount(passengers)) {
-    errors.push(`Количество пассажиров должно быть целым числом от 1 до ${MAX_PASSENGERS}.`);
+    errors.push(`Выберите количество пассажиров: от 1 до ${MAX_PASSENGERS}.`);
   } else if (canonicalFlight && canonicalFlight.availableSeats < passengers) {
     errors.push(`Недостаточно мест: доступно ${canonicalFlight.availableSeats}, пассажиров — ${passengers}.`);
   }

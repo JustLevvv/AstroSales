@@ -61,7 +61,7 @@ test("getTotalPrice сообщает об ошибках тарифа и кол�
   }), /Неизвестный тариф/);
   assert.throws(() => getTotalPrice({
     flight: findFlightById("mars"), fareClass: "business", passengers: 5
-  }), /Количество пассажиров/);
+  }), /количество пассажиров/i);
 });
 
 test("validateBooking возвращает понятные результаты проверки", () => {
@@ -89,4 +89,20 @@ test('имена свойств прототипа не являются тар�
     assert.equal(validateBooking(data).valid,false);
     assert.throws(()=>getTotalPrice(data),/Неизвестный тариф/);
   }
+});
+
+test('все направления: пять рейсов для двоих, четыре для троих', () => {
+  assert.equal(searchFlights({ destinationId: 'all', passengers: 2 }).length, 5);
+  const result = searchFlights({ destinationId: 'all', passengers: 3 });
+  assert.equal(result.length, 4);
+  assert.ok(result.every(f => f.id !== 'titan'));
+  assert.deepEqual(searchFlights({ destinationId: 'all', passengers: 5 }), []);
+});
+test('сортировка всех рейсов по цене, длительности и UTC', () => {
+  const original = flights.map(f => f.id);
+  const sorted = sortBy => searchFlights({ destinationId: 'all', passengers: 1, sortBy });
+  assert.deepEqual(sorted('duration').map(f => f.id), ['moon','venus','mars','titan','europa']);
+  assert.deepEqual(sorted('price').map(f => f.id), ['moon','venus','mars','europa','titan']);
+  assert.deepEqual(sorted('departure').map(f => f.departureTimeUtc), ['09:00','11:30','14:00','16:30','19:00']);
+  assert.deepEqual(flights.map(f => f.id), original);
 });
