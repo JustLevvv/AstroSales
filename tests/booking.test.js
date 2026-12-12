@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { findFlightById, flights } from "../src/flights.js";
+import {
+  validatePassengerCount,
+  searchFlights,
+  getTotalPrice,
+  validateBooking
+} from "../src/booking.js";
+
+test("validatePassengerCount принимает только целые числа от 1 до 4", () => {
+  for (const count of [1, 2, 3, 4]) assert.equal(validatePassengerCount(count), true);
+  for (const count of [0, 5, -1, 1.5, "2", null, NaN]) {
+    assert.equal(validatePassengerCount(count), false);
+  }
+});
+
+test("поиск Титана на двух пассажиров успешен, на трёх и четырёх — пустой", () => {
+  assert.equal(searchFlights({ destinationId: "titan", passengers: 2 }).length, 1);
+  assert.deepEqual(searchFlights({ destinationId: "titan", passengers: 3 }), []);
+  assert.deepEqual(searchFlights({ destinationId: "titan", passengers: 4 }), []);
+});
+
+test("поиск неизвестного направления и неверного числа пассажиров возвращает пустой массив", () => {
+  assert.deepEqual(searchFlights({ destinationId: "pluto", passengers: 1 }), []);
+  assert.deepEqual(searchFlights({ destinationId: "mars", passengers: 0 }), []);
+});
+
+test("сортировка не изменяет исходный массив", () => {
+  const originalOrder = flights.map((flight) => flight.id);
+  const byPrice = searchFlights({ destinationId: "mars", passengers: 1, sortBy: "price" });
+  const byDuration = searchFlights({ destinationId: "mars", passengers: 1, sortBy: "duration" });
+  assert.equal(byPrice[0].id, "mars");
+  assert.equal(byDuration[0].id, "mars");
+  assert.deepEqual(flights.map((flight) => flight.id), originalOrder);
+});
+
+test("цена Марс / Бизнес / 2 пассажира / панорамное место / меню = 68280 SC", () => {
+  const total = getTotalPrice({
+    flight: findFlightById("mars"),
+    fareClass: "business",
+    passengers: 2,
+    extras: { panoramicSeat: true, spaceMenu: true }
+  });
+  assert.equal(total, 68280);
+});
+
+test("дополнительные услуги тарифицируются на каждого пассажира", () => {
+  const total = getTotalPrice({
+    flight: findFlightById("moon"),
+    fareClass: "economy",
+    passengers: 2,
+    extras: { zeroG: true }
+  });
+  assert.equal(total, (2900 + 400) * 2);
+});
+
+test("getTotalPrice сообщает об ошибках тарифа и количества пассажиров", () => {
+  assert.throws(() => getTotalPrice({
+    flight: findFlightById("mars"), fareClass: "first", passengers: 1
+  }), /Неизвестный тариф/);
+  assert.throws(() => getTotalPrice({
+    flight: findFlightById("mars"), fareClass: "business", passengers: 5
+  }), /Количество пассажиров/);
+});
+
+test("validateBooking возвращает понятные результаты проверки", () => {
+  assert.deepEqual(
+    validateBooking({ flight: findFlightById("mars"), fareClass: "business", passengers: 2 }),
+    { valid: true, errors: [] }
+  );
+
+  const titanResult = validateBooking({
+    flight: findFlightById("titan"), fareClass: "economy", passengers: 3
+  });
+  assert.equal(titanResult.valid, false);
+  assert.match(titanResult.errors.join(" "), /Недостаточно мест/);
+});
+
+test("validateBooking обрабатывает неизвестный рейс, тариф и число пассажиров", () => {
+  const result = validateBooking({ flight: { id: "unknown" }, fareClass: "invalid", passengers: 0 });
+  assert.equal(result.valid, false);
+  assert.equal(result.errors.length, 3);
+});

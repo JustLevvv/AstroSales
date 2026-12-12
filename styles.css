@@ -1,0 +1,17 @@
+/* Базовые правила. Визуальный дизайн будет добавлен на следующем этапе. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
