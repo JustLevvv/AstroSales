@@ -15,6 +15,62 @@ export const fareClasses = {
   vip: "VIP"
 };
 
+export const routePoints = Object.freeze([
+  Object.freeze({
+    id: "earth",
+    name: "Земля",
+    objectType: "планета",
+    durationDays: 0,
+    prices: Object.freeze({ economy: 0, business: 0, vip: 0 })
+  }),
+  ...flights.map(flight => Object.freeze({
+    id: flight.id,
+    name: flight.name,
+    objectType: flight.objectType,
+    durationDays: flight.durationDays,
+    prices: Object.freeze({ ...flight.prices })
+  }))
+]);
+
+function routePoint(pointId) {
+  return routePoints.find(point => point.id === pointId);
+}
+
+/**
+ * Строит демонстрационный рейс между двумя точками.
+ * Земные цены остаются эталонными. Для остальных пар цена равна разнице
+ * соответствующих земных тарифов, но не может быть ниже тарифа на Луну.
+ */
+export function createRouteFlight(originId, destinationId, catalog = flights) {
+  const origin = routePoint(originId);
+  const destination = routePoint(destinationId);
+  if (!origin || !destination || origin.id === destination.id) return undefined;
+
+  const originFlight = origin.id === "earth" ? undefined : catalog.find(flight => flight.id === origin.id);
+  const destinationFlight = destination.id === "earth" ? undefined : catalog.find(flight => flight.id === destination.id);
+  if ((origin.id !== "earth" && !originFlight) || (destination.id !== "earth" && !destinationFlight)) return undefined;
+
+  const inventoryFlight = destinationFlight ?? originFlight;
+  const minimum = flights.find(flight => flight.id === "moon").prices;
+  const prices = Object.fromEntries(Object.keys(fareClasses).map(fareClass => [
+    fareClass,
+    Math.max(minimum[fareClass], Math.abs(destination.prices[fareClass] - origin.prices[fareClass]))
+  ]));
+
+  return {
+    ...inventoryFlight,
+    name: destination.name,
+    objectType: destination.objectType,
+    description: `${origin.name} → ${destination.name}`,
+    durationDays: Math.max(3, Math.abs(destination.durationDays - origin.durationDays)),
+    prices,
+    routeOriginId: origin.id,
+    routeOriginName: origin.name,
+    routeDestinationId: destination.id,
+    routeDestinationName: destination.name
+  };
+}
+
 export function validatePassengerCount(passengers) {
   return Number.isInteger(passengers) && passengers >= 1 && passengers <= MAX_PASSENGERS;
 }
@@ -53,7 +109,10 @@ export function getTotalPrice({ flight, fareClass, passengers, extras = {}, sele
     throw new RangeError(`Выберите количество пассажиров: от 1 до ${MAX_PASSENGERS}.`);
   }
 
-  const canonicalFlight = flight?.id ? findFlightById(flight.id) : undefined;
+  const routeFlight = flight?.routeOriginId && flight?.routeDestinationId
+    ? createRouteFlight(flight.routeOriginId, flight.routeDestinationId)
+    : undefined;
+  const canonicalFlight = routeFlight ?? (flight?.id ? findFlightById(flight.id) : undefined);
   if (!canonicalFlight) {
     throw new TypeError("Неизвестное направление: передан некорректный рейс.");
   }
@@ -80,7 +139,10 @@ export function getTotalPrice({ flight, fareClass, passengers, extras = {}, sele
 
 export function validateBooking({ flight, fareClass, passengers } = {}) {
   const errors = [];
-  const canonicalFlight = flight?.id ? findFlightById(flight.id) : undefined;
+  const routeFlight = flight?.routeOriginId && flight?.routeDestinationId
+    ? createRouteFlight(flight.routeOriginId, flight.routeDestinationId)
+    : undefined;
+  const canonicalFlight = routeFlight ?? (flight?.id ? findFlightById(flight.id) : undefined);
   const availableSeats = Number.isFinite(flight?.availableSeats)
     ? flight.availableSeats
     : canonicalFlight?.availableSeats;

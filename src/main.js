@@ -7,7 +7,9 @@ import {
   getTotalPrice,
   fareClasses,
   extrasCatalog,
-  MAX_PASSENGERS
+  MAX_PASSENGERS,
+  routePoints,
+  createRouteFlight
 } from "./booking.js";
 import { getBookings, saveBooking, removeBooking } from "./storage.js";
 
@@ -25,10 +27,10 @@ function fact(label, value) {
   return node;
 }
 
-function createDestinationOption(flight) {
+function createDestinationOption(point) {
   const option = document.createElement("option");
-  option.value = flight.id;
-  option.textContent = `${flight.name} — от ${formatPrice(flight.prices.economy)} SC`;
+  option.value = point.id;
+  option.textContent = point.name;
   return option;
 }
 
@@ -152,10 +154,16 @@ function init() {
   const status = (message, error = false) => {
     ui["status-message"].textContent = message;
     ui["status-message"].classList.toggle("is-error", error);
+    ui["status-message"].classList.toggle("is-success", Boolean(message) && !error);
   };
 
   const modalError = message => {
     ui["booking-error"].textContent = message;
+  };
+
+  const ticketStatus = (message, error = false) => {
+    ui["ticket-status"].textContent = message;
+    ui["ticket-status"].classList.toggle("is-error", error);
   };
 
   function getRuntimeFlights() {
@@ -174,17 +182,35 @@ function init() {
     }
   }
 
-  function getRuntimeFlightById(flightId) {
-    return getRuntimeFlights().find(flight => flight.id === flightId);
+  function getRuntimeRoute(originId, destinationId) {
+    return createRouteFlight(originId, destinationId, getRuntimeFlights());
   }
 
   function syncSelectionFromCard(destinationId) {
+    if (ui.origin.value === destinationId) ui.origin.value = "earth";
     ui.destination.value = destinationId;
+    syncRouteOptions();
     ui["search-form"].scrollIntoView({ behavior: "smooth", block: "center" });
     ui.destination.focus({ preventScroll: true });
   }
 
-  ui.destination.append(...flights.map(createDestinationOption));
+  ui.origin.append(...routePoints.filter(point => point.id !== "earth").map(createDestinationOption));
+  ui.destination.append(...routePoints.map(createDestinationOption));
+
+  function syncRouteOptions(changedSelect) {
+    for (const option of ui.destination.options) option.disabled = option.value === ui.origin.value;
+    for (const option of ui.origin.options) option.disabled = option.value === ui.destination.value;
+
+    if (ui.origin.value === ui.destination.value) {
+      const fallback = [...(changedSelect === ui.origin ? ui.destination.options : ui.origin.options)]
+        .find(option => option.value && option.value !== (changedSelect === ui.origin ? ui.origin.value : ui.destination.value));
+      if (fallback) (changedSelect === ui.origin ? ui.destination : ui.origin).value = fallback.value;
+    }
+  }
+
+  ui.origin.addEventListener("change", () => syncRouteOptions(ui.origin));
+  ui.destination.addEventListener("change", () => syncRouteOptions(ui.destination));
+  syncRouteOptions();
   ui["destinations-grid"].append(...flights.map(createDestinationCard));
   ui["destinations-grid"].addEventListener("click", event => {
     const card = event.target.closest(".destination-card");
@@ -197,18 +223,22 @@ function init() {
 
   function renderResults() {
     if (!lastSearch) return;
-    const runtimeFlights = getRuntimeFlights();
-    const results = searchFlights({ ...lastSearch, sortBy: ui["sort-select"].value, catalog: runtimeFlights });
+    const route = getRuntimeRoute(lastSearch.originId, lastSearch.destinationId);
+    const results = route
+      ? searchFlights({ destinationId: route.id, passengers: lastSearch.passengers, catalog: [route] })
+      : [];
 
-    ui["results-title"].textContent = lastSearch.destinationId === "all" ? "Ближайшие рейсы" : "Результаты поиска";
-    ui["results-context"].textContent = `Найдено: ${results.length} · Пассажиров: ${lastSearch.passengers}. Все суммы указаны в SC (Space Credits), расписание вымышленное, время вашего устройства (${Intl.DateTimeFormat().resolvedOptions().timeZone}).`;
+    ui["results-title"].textContent = route
+      ? `${route.routeOriginName} → ${route.routeDestinationName}`
+      : "Результаты поиска";
+    ui["results-context"].textContent = `Найдено: ${results.length} · Пассажиров: ${lastSearch.passengers}. Тариф рассчитан для выбранного маршрута, суммы указаны в SC (Space Credits), время вашего устройства (${Intl.DateTimeFormat().resolvedOptions().timeZone}).`;
     ui.results.replaceChildren();
     ui["no-results"].hidden = results.length !== 0;
 
     for (const flight of results) {
       const card = template.cloneNode(true);
       card.querySelector(".flight-route").append(
-        element("h3", flight.name),
+        element("h3", `${flight.routeOriginName} → ${flight.routeDestinationName}`),
         element("p", flight.objectType, "flight-type"),
         element("p", flight.spacecraft)
       );
@@ -237,19 +267,27 @@ function init() {
   ui["search-form"].addEventListener("submit", event => {
     event.preventDefault();
     const passengers = Number(ui.passengers.value);
-    const directionValid = ui.destination.value === "all" || flights.some(flight => flight.id === ui.destination.value);
+    const originValid = routePoints.some(point => point.id === ui.origin.value);
+    const destinationValid = routePoints.some(point => point.id === ui.destination.value);
+    const routeValid = originValid && destinationValid && ui.origin.value !== ui.destination.value;
     const countValid = validatePassengerCount(passengers);
 
-    if (!directionValid || !countValid) {
-      const message = !directionValid
-        ? "Выберите направление или вариант «Все направления»."
+    if (!routeValid || !countValid) {
+      const message = !routeValid
+        ? "Выберите разные пункты отправления и назначения."
         : "Выберите количество пассажиров от 1 до 4.";
       status(message, true);
-      ui[!directionValid ? "destination" : "passengers"].focus();
+      ui.origin.setAttribute("aria-invalid", String(!routeValid));
+      ui.destination.setAttribute("aria-invalid", String(!routeValid));
+      ui.passengers.setAttribute("aria-invalid", String(!countValid));
+      ui[!routeValid ? "destination" : "passengers"].focus();
       return;
     }
 
-    lastSearch = { destinationId: ui.destination.value, passengers };
+    lastSearch = { originId: ui.origin.value, destinationId: ui.destination.value, passengers };
+    ui.origin.removeAttribute("aria-invalid");
+    ui.destination.removeAttribute("aria-invalid");
+    ui.passengers.removeAttribute("aria-invalid");
     status("");
     renderResults();
     ui["results-section"].scrollIntoView({ behavior: "smooth" });
@@ -295,7 +333,7 @@ function init() {
     const validation = validateBooking(data);
 
     ui["booking-summary"].replaceChildren(
-      element("h3", selectedFlight.name),
+      element("h3", `${selectedFlight.routeOriginName} → ${selectedFlight.routeDestinationName}`),
       element("p", `${selectedFlight.spacecraft} · ${formatDeparture(selectedFlight.departureDateUtc, selectedFlight.departureTimeUtc)}`),
       element("p", `В пути: ${formatTravelDays(selectedFlight.durationDays)} · Свободных мест сейчас: ${selectedFlight.availableSeats}`),
       element("p", `Пассажиров: ${data.passengers} · ${fareClasses[data.fareClass] ?? "Не выбран"} · ${money(selectedFlight.prices[data.fareClass] ?? 0)} / чел.`)
@@ -319,7 +357,7 @@ function init() {
       status("Свободные места закончились. Попробуйте выбрать другой рейс.", true);
       return;
     }
-    selectedFlight = getRuntimeFlightById(flight.id);
+    selectedFlight = getRuntimeRoute(flight.routeOriginId, flight.routeDestinationId);
     if (!selectedFlight || selectedFlight.availableSeats < 1) { status("Свободные места закончились.", true); return; }
     flight = selectedFlight;
     selectedSeats = [];
@@ -361,7 +399,7 @@ function init() {
 
   modal.addEventListener("change", () => {
     if (!selectedFlight) return;
-    const freshFlight = getRuntimeFlightById(selectedFlight.id);
+    const freshFlight = getRuntimeRoute(selectedFlight.routeOriginId, selectedFlight.routeDestinationId);
     if (freshFlight) selectedFlight = freshFlight;
     updateBooking();
   });
@@ -391,7 +429,7 @@ function init() {
 
         const header = element("div", undefined, "ticket-card-header");
         header.append(
-          element("h3", booking.destinationName),
+          element("h3", booking.originName ? `${booking.originName} → ${booking.destinationName}` : booking.destinationName),
           element("p", `Бронирование: ${booking.id}`, "ticket-id")
         );
 
@@ -421,8 +459,8 @@ function init() {
         cancelButton.addEventListener('click', () => { confirmation.hidden = false; cancelButton.hidden = true; yes.focus(); });
         no.addEventListener('click', () => { confirmation.hidden = true; cancelButton.hidden = false; cancelButton.focus(); });
         yes.addEventListener('click', () => {
-          try { removeBooking(booking.id); highlightedBookingId = null; renderResults(); renderTickets(); ui['ticket-status'].textContent = `Билет ${booking.id} отменён. Места возвращены.`; }
-          catch (error) { ui['ticket-status'].textContent = error.message; }
+          try { removeBooking(booking.id); highlightedBookingId = null; renderResults(); renderTickets(); ticketStatus(`Билет ${booking.id} отменён. Места возвращены.`); }
+          catch (error) { ticketStatus(error.message, true); }
         });
         actions.append(cancelButton, confirmation);
 
@@ -443,7 +481,7 @@ function init() {
 
   ui["booking-confirm"].addEventListener("click", () => {
     if (!selectedFlight) return;
-    const currentFlight = getRuntimeFlightById(selectedFlight.id);
+    const currentFlight = getRuntimeRoute(selectedFlight.routeOriginId, selectedFlight.routeDestinationId);
     if (!currentFlight) {
       modalError("Рейс больше недоступен. Попробуйте выполнить поиск заново.");
       return;
@@ -461,9 +499,12 @@ function init() {
     try {
       const seats = assignSeats(flights.find(f => f.id === selectedFlight.id), getBookings(), data.selectedSeats, data.passengers);
       const booking = {
-        id: createBookingId(selectedFlight.id),
+        id: createBookingId(selectedFlight.routeDestinationId),
         destinationId: selectedFlight.id,
         destinationName: selectedFlight.name,
+        originId: selectedFlight.routeOriginId,
+        originName: selectedFlight.routeOriginName,
+        routeDestinationId: selectedFlight.routeDestinationId,
         ship: selectedFlight.spacecraft,
         travelDays: selectedFlight.durationDays,
         departureTime: selectedFlight.departureTimeUtc,
@@ -483,7 +524,7 @@ function init() {
       modal.close();
       renderResults();
       renderTickets(booking.id);
-      ui["ticket-status"].textContent = `Билет ${booking.id} оформлен.`;
+      ticketStatus(`Билет ${booking.id} оформлен. Путешествие добавлено в ваш список.`);
       status(`Бронирование ${booking.id} оформлено. Реальная оплата не производится.`);
       location.hash = "#my-tickets-section";
       ui["my-tickets-section"].scrollIntoView({ behavior: "smooth", block: "start" });
@@ -503,11 +544,12 @@ function init() {
   window.addEventListener("storage", () => {
     renderResults();
     renderTickets();
-    if (selectedFlight) { selectedFlight = getRuntimeFlightById(selectedFlight.id); updateBooking(); }
+    if (selectedFlight) { selectedFlight = getRuntimeRoute(selectedFlight.routeOriginId, selectedFlight.routeDestinationId); updateBooking(); }
   });
 
-  lastSearch = { destinationId: "all", passengers: 1 };
-  renderResults();
+  lastSearch = null;
+  ui.results.replaceChildren();
+  ui["no-results"].hidden = true;
   renderTickets();
 }
 

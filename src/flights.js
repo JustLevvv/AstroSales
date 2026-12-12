@@ -73,7 +73,7 @@ export const flights = [
     departureDateUtc: "2027-04-15T19:00:00Z",
     spacecraft: "SpaceX Starship",
     availableSeats: 2,
-    prices: { economy: 52000, business: 93000, vip: 169000 }
+    prices: { economy: 52000, business: 93900, vip: 169000 }
   }
 ];
 

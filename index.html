@@ -47,16 +47,16 @@
         <form class="search-form" id="search-form" novalidate>
           <div class="field-group field-origin">
             <label for="origin">Откуда</label>
-            <div class="field-control select-control"><span class="field-icon" aria-hidden="true">◉</span><select id="origin" name="origin" aria-label="Пункт отправления"><option value="earth">Земля</option></select></div>
+            <div class="field-control select-control"><span class="field-icon field-icon-origin" aria-hidden="true"></span><select id="origin" name="origin"><option value="earth">Земля</option></select></div>
           </div>
           <span class="route-arrow" aria-hidden="true">→</span>
           <div class="field-group">
             <label for="destination">Куда</label>
-            <div class="field-control select-control"><span class="field-icon" aria-hidden="true">✦</span><select id="destination" name="destination" required><option value="" disabled>Выберите направление</option><option value="all" selected>Все направления</option></select></div>
+            <div class="field-control select-control"><span class="field-icon field-icon-destination" aria-hidden="true"></span><select id="destination" name="destination" required><option value="" selected disabled>Выберите планету</option></select></div>
           </div>
           <div class="field-group field-passengers">
             <label for="passengers">Пассажиры</label>
-            <div class="field-control select-control"><span class="field-icon" aria-hidden="true">♙</span><select id="passengers" name="passengers"><option value="1">1 пассажир</option><option value="2">2 пассажира</option><option value="3">3 пассажира</option><option value="4">4 пассажира</option></select></div>
+            <div class="field-control select-control"><span class="field-icon field-icon-passengers" aria-hidden="true"></span><select id="passengers" name="passengers"><option value="1">1 пассажир</option><option value="2">2 пассажира</option><option value="3">3 пассажира</option><option value="4">4 пассажира</option></select></div>
           </div>
           <button class="button button-primary search-button" type="submit"><span aria-hidden="true">⌕</span> Найти рейсы</button>
         </form>
@@ -76,7 +76,7 @@
       <div class="container">
         <div class="results-toolbar">
           <div><p class="eyebrow"><span></span> Доступные рейсы</p><h2 id="results-title">Ближайшие рейсы</h2><p id="results-context" class="results-context">Вымышленные ближайшие отправления, местное время, цены указаны в SC (Space Credits).</p></div>
-          <div class="sort-control"><label for="sort-select">Сортировать</label><div class="select-control sort-select-control"><select id="sort-select" name="sort"><option value="departure">По дате отправления</option><option value="price">Сначала дешевле</option><option value="duration">Сначала быстрее</option></select></div></div>
+          <div class="sort-control" hidden><label for="sort-select">Сортировать</label><div class="select-control sort-select-control"><select id="sort-select" name="sort"><option value="departure">По дате отправления</option><option value="price">Сначала дешевле</option><option value="duration">Сначала быстрее</option></select></div></div>
         </div>
         <div class="results" id="results" aria-live="polite"></div>
         <div class="empty-state no-results" id="no-results" hidden><span class="empty-state-icon" aria-hidden="true">⌕</span><h3>Подходящих рейсов пока нет</h3><p>Попробуйте выбрать другое направление или изменить количество пассажиров.</p></div>
@@ -112,7 +112,7 @@
     <div class="modal-shell">
       <header class="modal-header"><div><p class="eyebrow"><span></span> Почти на орбите</p><h2 id="booking-modal-title">Подтверждение бронирования</h2></div><button class="modal-close" id="booking-cancel" type="button" aria-label="Закрыть окно">×</button></header>
       <div class="booking-summary" id="booking-summary" aria-live="polite"><p class="summary-placeholder">Выберите рейс, чтобы увидеть детали путешествия.</p></div>
-      <div class="booking-passenger-control"><label for="booking-passengers">Пассажиры</label><select id="booking-passengers"></select></div>
+      <div class="booking-passenger-control"><label for="booking-passengers">Пассажиры</label><div class="select-control booking-passengers-select"><select id="booking-passengers"></select></div></div>
       <fieldset class="fare-options">
         <legend>Выберите тариф</legend>
         <label class="fare-option"><input type="radio" name="fare" value="economy" checked><span class="fare-card"><span class="fare-top"><strong>Эконом</strong><small>Разумный старт</small></span><span>Стандартное место, ручная кладь, общая зона отдыха и стандартное питание.</span></span></label>

@@ -16,3 +16,11 @@ test("поиск направления возвращает объект или
 test("у Титана намеренно только два свободных места", () => {
   assert.equal(findFlightById("titan").availableSeats, 2);
 });
+
+test("каталог сохраняет контрольные тарифы Титана", () => {
+  assert.deepEqual(findFlightById("titan").prices, {
+    economy: 52000,
+    business: 93900,
+    vip: 169000
+  });
+});

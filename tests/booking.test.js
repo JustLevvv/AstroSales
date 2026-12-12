@@ -5,7 +5,8 @@ import {
   validatePassengerCount,
   searchFlights,
   getTotalPrice,
-  validateBooking
+  validateBooking,
+  createRouteFlight
 } from "../src/booking.js";
 
 test("validatePassengerCount принимает только целые числа от 1 до 4", () => {
@@ -121,4 +122,27 @@ test('поиск может использовать пользовательс�
   });
   assert.equal(validation.valid, false);
   assert.match(validation.errors.join(' '), /Недостаточно мест/);
+});
+
+test('цены маршрута зависят от пары точек и сохраняют земные тарифы', () => {
+  const earthMars = createRouteFlight('earth', 'mars');
+  const marsEarth = createRouteFlight('mars', 'earth');
+  const venusMars = createRouteFlight('venus', 'mars');
+
+  assert.deepEqual(earthMars.prices, findFlightById('mars').prices);
+  assert.deepEqual(marsEarth.prices, earthMars.prices);
+  assert.deepEqual(venusMars.prices, { economy: 4400, business: 8000, vip: 15900 });
+  assert.equal(venusMars.durationDays, 45);
+  assert.equal(createRouteFlight('mars', 'mars'), undefined);
+  assert.equal(createRouteFlight('pluto', 'mars'), undefined);
+});
+
+test('расчёт использует динамические цены выбранного маршрута', () => {
+  const route = createRouteFlight('venus', 'mars');
+  assert.equal(getTotalPrice({
+    flight: route,
+    fareClass: 'business',
+    passengers: 2,
+    extras: { spaceMenu: true }
+  }), (8000 + 90) * 2);
 });
