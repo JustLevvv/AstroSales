@@ -3,15 +3,132 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="AstroSales — учебная демонстрация поиска космических путешествий.">
-  <title>AstroSales</title>
+  <meta name="description" content="SpaceSales — демонстрационный сервис поиска космических путешествий на SpaceX Starship.">
+  <meta name="theme-color" content="#07111f">
+  <title>SpaceSales — космос ближе, чем кажется</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
-  <main>
-    <h1>AstroSales</h1>
-    <p>Основа учебного проекта. Интерфейс будет добавлен на следующем этапе.</p>
+  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="SpaceSales — на главную">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>Space<span>Sales</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="#home">Главная</a><a href="#destinations">Направления</a><a href="#my-tickets-section">Мои билеты</a>
+      </nav>
+      <a class="header-ticket-link" href="#my-tickets-section"><span aria-hidden="true">⌁</span><span>Мои билеты</span></a>
+    </div>
+  </header>
+  <main id="main-content">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="hero-stars" aria-hidden="true"></div>
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Межпланетные путешествия</p>
+          <h1 id="hero-title">Ваш следующий отпуск — <span>за пределами Земли</span></h1>
+          <p class="hero-lead">Космос ближе, чем кажется. Особенно по акции. Выберите направление, а SpaceX Starship доставит вас к новым впечатлениям.</p>
+          <div class="hero-trust" aria-label="Особенности сервиса">
+            <span><i aria-hidden="true">✓</i> Только Starship</span><span><i aria-hidden="true">✓</i> Цены в SC</span><span><i aria-hidden="true">✓</i> Впечатления бесценны</span>
+          </div>
+        </div>
+        <div class="space-visual" aria-label="Стилизованная иллюстрация SpaceX Starship в космосе" role="img">
+          <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="planet planet-hero"><i></i></span>
+          <div class="starship-render" aria-hidden="true">
+            <img src="./assets/starship-hero.png" alt="" width="1024" height="1536">
+          </div>
+          <span class="visual-label"><i></i> SpaceX Starship</span>
+        </div>
+      </div>
+      <div class="container search-wrap">
+        <form class="search-form" id="search-form">
+          <div class="field-group field-origin">
+            <label for="origin">Откуда</label>
+            <div class="field-control select-control"><span class="field-icon" aria-hidden="true">◉</span><select id="origin" name="origin" aria-label="Пункт отправления"><option value="earth">Земля</option></select></div>
+          </div>
+          <span class="route-arrow" aria-hidden="true">→</span>
+          <div class="field-group">
+            <label for="destination">Куда</label>
+            <div class="field-control select-control"><span class="field-icon" aria-hidden="true">✦</span><select id="destination" name="destination" required><option value="">Выберите направление</option></select></div>
+          </div>
+          <div class="field-group field-passengers">
+            <label for="passengers">Пассажиры</label>
+            <div class="field-control select-control"><span class="field-icon" aria-hidden="true">♙</span><select id="passengers" name="passengers"><option value="1">1 пассажир</option><option value="2">2 пассажира</option><option value="3">3 пассажира</option><option value="4">4 пассажира</option></select></div>
+          </div>
+          <button class="button button-primary search-button" type="submit"><span aria-hidden="true">⌕</span> Найти космический рейс</button>
+        </form>
+      </div>
+    </section>
+    <div class="status-message container" id="status-message" role="status" aria-live="polite"></div>
+    <section class="section destinations-section" id="destinations" aria-labelledby="destinations-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span></span> Выбор путешественников</p><h2 id="destinations-title">Популярные направления</h2></div>
+          <p>От короткого уик-энда на Луне до большого путешествия к спутникам газовых гигантов.</p>
+        </div>
+        <div class="destinations-grid" id="destinations-grid" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="section results-section" id="results-section" aria-labelledby="results-title">
+      <div class="container">
+        <div class="results-toolbar">
+          <div><p class="eyebrow"><span></span> Доступные рейсы</p><h2 id="results-title">Результаты поиска</h2></div>
+          <div class="sort-control"><label for="sort-select">Сортировать</label><div class="select-control sort-select-control"><select id="sort-select" name="sort"><option value="none">По умолчанию</option><option value="price">Сначала дешевле</option><option value="duration">Сначала быстрее</option></select></div></div>
+        </div>
+        <div class="results" id="results" aria-live="polite"></div>
+        <div class="empty-state no-results" id="no-results" hidden><span class="empty-state-icon" aria-hidden="true">⌕</span><h3>Подходящих рейсов пока нет</h3><p>Попробуйте выбрать другое направление или изменить количество пассажиров.</p></div>
+      </div>
+    </section>
+    <section class="section benefits-section" aria-labelledby="benefits-title">
+      <div class="container benefits-layout">
+        <div class="benefits-intro"><p class="eyebrow"><span></span> Летим с умом</p><h2 id="benefits-title">Почему SpaceSales</h2><p>Всё необходимое для отпуска, о котором соседи будут спрашивать ещё несколько световых лет.</p></div>
+        <div class="benefits-grid">
+          <article class="benefit-card"><span class="benefit-icon" aria-hidden="true">↗</span><h3>Один корабль — меньше сомнений</h3><p>Все рейсы выполняются на SpaceX Starship. Никаких пересадок на сомнительные шаттлы.</p></article>
+          <article class="benefit-card"><span class="benefit-icon" aria-hidden="true">◎</span><h3>Цены космические, но честные</h3><p>Стоимость сразу указана в SC. Скрытых сборов за выход в открытый космос нет.</p></article>
+          <article class="benefit-card"><span class="benefit-icon" aria-hidden="true">✦</span><h3>Поддержка до стратосферы</h3><p>Поможем выбрать тариф и напомним пристегнуться перед стартом.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="section tickets-section" id="my-tickets-section" aria-labelledby="tickets-title">
+      <div class="container">
+        <div class="section-heading tickets-heading"><div><p class="eyebrow"><span></span> Личный кабинет</p><h2 id="tickets-title">Мои билеты</h2></div><p>Здесь появятся ваши подтверждённые космические путешествия.</p></div>
+        <div class="ticket-list" id="ticket-list" aria-live="polite"></div>
+        <div class="empty-state" id="empty-tickets"><div class="empty-orbit" aria-hidden="true"><span></span></div><h3>Пока вы не покинули Землю</h3><p>Самое время выбрать первый маршрут.</p><a class="button button-secondary" href="#destinations">Выбрать направление</a></div>
+      </div>
+    </section>
   </main>
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="#home" aria-label="SpaceSales — на главную"><span class="brand-mark" aria-hidden="true"><span></span></span><span>Space<span>Sales</span></span></a>
+      <p>Космос ближе, чем кажется.<br>Особенно по акции.</p>
+      <nav aria-label="Навигация в подвале"><a href="#home">Главная</a><a href="#destinations">Направления</a><a href="#my-tickets-section">Мои билеты</a></nav>
+    </div>
+    <div class="container footer-bottom"><p>© 2026 SpaceSales. Учебный демонстрационный проект.</p><p>Все рейсы, цены и характеристики вымышлены. SpaceX Starship упоминается исключительно в демонстрационных целях.</p></div>
+  </footer>
+  <dialog class="booking-modal" id="booking-modal" aria-labelledby="booking-modal-title">
+    <div class="modal-shell">
+      <header class="modal-header"><div><p class="eyebrow"><span></span> Почти на орбите</p><h2 id="booking-modal-title">Подтверждение бронирования</h2></div><button class="modal-close" id="booking-cancel" type="button" aria-label="Закрыть окно">×</button></header>
+      <div class="booking-summary" id="booking-summary" aria-live="polite"><p class="summary-placeholder">Выберите рейс, чтобы увидеть детали путешествия.</p></div>
+      <fieldset class="fare-options">
+        <legend>Выберите тариф</legend>
+        <label class="fare-option"><input type="radio" name="fare" value="economy" checked><span class="fare-card"><span class="fare-top"><strong>Эконом</strong><small>Разумный старт</small></span><span>Стандартное место, ручная кладь, общая зона отдыха и стандартное питание.</span></span></label>
+        <label class="fare-option"><input type="radio" name="fare" value="business"><span class="fare-card"><span class="fare-top"><strong>Бизнес</strong><small>Больше пространства</small></span><span>Приоритетная посадка, расширенное меню и доступ в бизнес-зону.</span></span></label>
+        <label class="fare-option"><input type="radio" name="fare" value="vip"><span class="fare-card"><span class="fare-top"><strong>VIP</strong><small>Личная орбита</small></span><span>Индивидуальная каюта, панорамное окно, премиальное питание, персональное обслуживание и приватная зона.</span></span></label>
+      </fieldset>
+      <fieldset class="extras-block">
+        <legend>Дополнительные услуги</legend>
+        <div id="extras-options">
+          <label class="extra-option"><input type="checkbox" name="extras" value="panoramicSeat"><span><strong>Панорамное место</strong><small>Лучший вид на бесконечность</small></span><b>+150 SC</b></label>
+          <label class="extra-option"><input type="checkbox" name="extras" value="spaceMenu"><span><strong>Космическое меню</strong><small>Не только еда из тюбика</small></span><b>+90 SC</b></label>
+          <label class="extra-option"><input type="checkbox" name="extras" value="zeroG"><span><strong>Zero-G Experience</strong><small>Невесомость под присмотром экипажа</small></span><b>+400 SC</b></label>
+        </div>
+      </fieldset>
+      <footer class="modal-footer"><div class="total-block"><span>Итого</span><strong id="total-price">0 SC</strong></div><button class="button button-primary" id="booking-confirm" type="button">Подтвердить бронирование</button></footer>
+    </div>
+  </dialog>
+  <template id="flight-card-template"><article class="flight-card"><div class="flight-route"></div><div class="flight-details"></div><div class="flight-fares"></div><button class="button button-primary select-ticket" type="button">Выбрать билет</button></article></template>
 </body>
 </html>
