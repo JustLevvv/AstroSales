@@ -44,7 +44,7 @@
         </div>
       </div>
       <div class="container search-wrap">
-        <form class="search-form" id="search-form">
+        <form class="search-form" id="search-form" novalidate>
           <div class="field-group field-origin">
             <label for="origin">Откуда</label>
             <div class="field-control select-control"><span class="field-icon" aria-hidden="true">◉</span><select id="origin" name="origin" aria-label="Пункт отправления"><option value="earth">Земля</option></select></div>
@@ -112,6 +112,7 @@
     <div class="modal-shell">
       <header class="modal-header"><div><p class="eyebrow"><span></span> Почти на орбите</p><h2 id="booking-modal-title">Подтверждение бронирования</h2></div><button class="modal-close" id="booking-cancel" type="button" aria-label="Закрыть окно">×</button></header>
       <div class="booking-summary" id="booking-summary" aria-live="polite"><p class="summary-placeholder">Выберите рейс, чтобы увидеть детали путешествия.</p></div>
+      <div class="booking-passenger-control"><label for="booking-passengers">Пассажиры</label><select id="booking-passengers"></select></div>
       <fieldset class="fare-options">
         <legend>Выберите тариф</legend>
         <label class="fare-option"><input type="radio" name="fare" value="economy" checked><span class="fare-card"><span class="fare-top"><strong>Эконом</strong><small>Разумный старт</small></span><span>Стандартное место, ручная кладь, общая зона отдыха и стандартное питание.</span></span></label>
@@ -120,12 +121,10 @@
       </fieldset>
       <fieldset class="extras-block">
         <legend>Дополнительные услуги</legend>
-        <div id="extras-options">
-          <label class="extra-option"><input type="checkbox" name="extras" value="panoramicSeat"><span><strong>Панорамное место</strong><small>Лучший вид на бесконечность</small></span><b>+150 SC</b></label>
-          <label class="extra-option"><input type="checkbox" name="extras" value="spaceMenu"><span><strong>Космическое меню</strong><small>Не только еда из тюбика</small></span><b>+90 SC</b></label>
-          <label class="extra-option"><input type="checkbox" name="extras" value="zeroG"><span><strong>Zero-G Experience</strong><small>Невесомость под присмотром экипажа</small></span><b>+400 SC</b></label>
-        </div>
+        <div id="extras-options"></div>
       </fieldset>
+      <p id="booking-error" role="alert"></p>
+      <p class="demo-note">Учебное бронирование. Реальная оплата не производится.</p>
       <footer class="modal-footer"><div class="total-block"><span>Итого</span><strong id="total-price">0 SC</strong></div><button class="button button-primary" id="booking-confirm" type="button">Подтвердить бронирование</button></footer>
     </div>
   </dialog>

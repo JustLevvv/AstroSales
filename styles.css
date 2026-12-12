@@ -294,3 +294,22 @@ fieldset legend { margin-bottom: 14px; font-weight: 700; }
   .extra-option { grid-template-columns: auto 1fr; }
   .extra-option b { grid-column: 2; }
 }
+
+/* Этап 3: компоненты результатов и билетов в существующей палитре. */
+.destination-card { cursor: pointer; }
+.flight-details, .flight-route { display: grid; gap: 5px; }
+.flight-details p, .flight-route p, .ticket-card p, .booking-summary p { color: var(--muted); font-size: 13px; }
+.flight-fares { display: grid; gap: 8px; }
+.flight-fares .button { font-size: 12px; white-space: normal; }
+.ticket-list { display: grid; gap: 16px; }
+.ticket-card { display: grid; gap: 8px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.ticket-id { overflow-wrap: anywhere; }
+.ticket-total { color: var(--cyan); font-size: 22px; }
+.booking-passenger-control { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.booking-passenger-control select { background: #101f30; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 18px; }
+#booking-error, .status-message.is-error { color: #ffb8b8; }
+#booking-error:not(:empty) { margin-bottom: 12px; }
+.demo-note { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+.button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 900px) { .flight-card { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .flight-card { grid-template-columns: 1fr; } }

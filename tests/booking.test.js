@@ -82,3 +82,11 @@ test("validateBooking обрабатывает неизвестный рейс, 
   assert.equal(result.valid, false);
   assert.equal(result.errors.length, 3);
 });
+
+test('имена свойств прототипа не являются тарифами', () => {
+  for (const fareClass of ['toString', 'constructor', '__proto__']) {
+    const data = {flight:findFlightById('mars'), fareClass, passengers:1};
+    assert.equal(validateBooking(data).valid,false);
+    assert.throws(()=>getTotalPrice(data),/Неизвестный тариф/);
+  }
+});

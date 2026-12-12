@@ -52,7 +52,7 @@ export function searchFlights({ destinationId, passengers, sortBy = "none" } = {
  * пассажиров или некорректном формате дополнительных услуг.
  */
 export function getTotalPrice({ flight, fareClass, passengers, extras = {} } = {}) {
-  if (!fareClasses[fareClass]) {
+  if (!Object.hasOwn(fareClasses, fareClass)) {
     throw new TypeError(`Неизвестный тариф: ${String(fareClass)}`);
   }
   if (!validatePassengerCount(passengers)) {
@@ -95,7 +95,7 @@ export function validateBooking({ flight, fareClass, passengers } = {}) {
     errors.push("Выбранное направление не найдено.");
   }
 
-  if (!fareClasses[fareClass]) {
+  if (!Object.hasOwn(fareClasses, fareClass)) {
     errors.push("Выбран недопустимый тариф.");
   }
 
