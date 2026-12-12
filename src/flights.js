@@ -1,0 +1,78 @@
+/**
+ * Все рейсы и параметры ниже вымышлены и предназначены только для учебной демонстрации.
+ * Единственный корабль проекта — SpaceX Starship; данные не описывают реальные рейсы
+ * или реальные характеристики SpaceX.
+ */
+
+export const flights = [
+  {
+    id: "moon",
+    name: "Луна",
+    objectType: "спутник Земли",
+    description: "Короткое путешествие к ближайшему естественному спутнику Земли.",
+    feature: "Наблюдайте Землю с необычной перспективы.",
+    tagline: "Следующий большой шаг — ваш.",
+    durationDays: 3,
+    departureTimeUtc: "09:00",
+    spacecraft: "SpaceX Starship",
+    availableSeats: 12,
+    prices: { economy: 2900, business: 5200, vip: 9900 }
+  },
+  {
+    id: "venus",
+    name: "Венера",
+    objectType: "планета",
+    description: "Экспедиция к одной из самых необычных планет Солнечной системы.",
+    feature: "Плотная атмосфера и экстремальные условия делают Венеру уникальной.",
+    tagline: "Откройте для себя другую сторону утренней звезды.",
+    durationDays: 45,
+    departureTimeUtc: "11:30",
+    spacecraft: "SpaceX Starship",
+    availableSeats: 8,
+    prices: { economy: 14500, business: 25900, vip: 49000 }
+  },
+  {
+    id: "mars",
+    name: "Марс",
+    objectType: "планета",
+    description: "Путешествие к красной планете — классика межпланетного туризма.",
+    feature: "На Марсе находится крупнейший известный вулкан Солнечной системы — Олимп.",
+    tagline: "Красная планета ближе, чем кажется.",
+    durationDays: 90,
+    departureTimeUtc: "14:00",
+    spacecraft: "SpaceX Starship",
+    availableSeats: 18,
+    prices: { economy: 18900, business: 33900, vip: 64900 }
+  },
+  {
+    id: "europa",
+    name: "Европа",
+    objectType: "спутник Юпитера",
+    description: "Дальняя экспедиция к ледяному спутнику газового гиганта.",
+    feature: "Под ледяной корой Европы, вероятно, скрывается глобальный океан.",
+    tagline: "Там, где лёд хранит тайны океана.",
+    durationDays: 180,
+    departureTimeUtc: "16:30",
+    spacecraft: "SpaceX Starship",
+    availableSeats: 5,
+    prices: { economy: 39900, business: 71900, vip: 129000 }
+  },
+  {
+    id: "titan",
+    name: "Титан",
+    objectType: "спутник Сатурна",
+    description: "Экспедиция к миру рек и озёр из жидких углеводородов.",
+    feature: "Титан — единственный известный спутник с плотной атмосферой и устойчивыми озёрами на поверхности.",
+    tagline: "Почувствуйте себя на другом мире.",
+    durationDays: 120,
+    departureTimeUtc: "19:00",
+    spacecraft: "SpaceX Starship",
+    availableSeats: 2,
+    prices: { economy: 52000, business: 93000, vip: 169000 }
+  }
+];
+
+/** Возвращает направление по стабильному идентификатору или undefined. */
+export function findFlightById(destinationId) {
+  return flights.find((flight) => flight.id === destinationId);
+}
