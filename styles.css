@@ -216,7 +216,7 @@ fieldset legend { margin-bottom: 14px; font-weight: 700; }
 .fare-options legend { grid-column: 1 / -1; }
 .fare-option { position: relative; cursor: pointer; }
 .fare-option input { position: absolute; opacity: 0; pointer-events: none; }
-.fare-card { min-height: 174px; display: flex; flex-direction: column; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--muted); background: rgba(255,255,255,.025); font-size: 11px; line-height: 1.6; transition: border-color .2s, background .2s; }
+.fare-card { min-height: 174px; height:100%; display: flex; flex-direction: column; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--muted); background: rgba(255,255,255,.025); font-size: 11px; line-height: 1.6; transition: border-color .2s, background .2s; }
 .fare-option input:checked + .fare-card { border-color: var(--cyan); background: rgba(74,219,211,.07); box-shadow: inset 0 0 0 1px rgba(74,219,211,.18); }
 .fare-option input:focus-visible + .fare-card { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .fare-top { display: flex; flex-direction: column; margin-bottom: 20px; }
