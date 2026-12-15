@@ -78,10 +78,17 @@ h1 > span { background: linear-gradient(100deg, #a9f8ef, #54c9ee 50%, #a592ff); 
 .orbit { position: absolute; border: 1px solid rgba(121,168,202,.15); border-radius: 50%; transform: rotate(-27deg); }
 .orbit-one { width: 430px; height: 190px; top: 120px; left: 15px; }
 .orbit-two { width: 340px; height: 380px; top: 30px; left: 70px; transform: rotate(38deg); }
-.planet-hero { position: absolute; width: 92px; height: 92px; right: 20px; top: 84px; border-radius: 50%; background: radial-gradient(circle at 31% 26%, #e7eef7 0 4%, #728398 18%, #33445a 48%, #1a273a 70%, #0c1421 100%); box-shadow: inset -14px -12px 24px rgba(0,0,0,.42), 0 0 42px rgba(91,140,184,.14); }
-.planet-hero::before, .planet-hero i { content: ""; position: absolute; border-radius: 50%; background: rgba(3,8,15,.23); }
-.planet-hero::before { width: 19px; height: 13px; top: 21px; left: 19px; }
-.planet-hero i { width: 12px; height: 12px; top: 55px; left: 34px; }
+.planet-hero {
+    position: absolute;
+    z-index: 1;
+    display: block;
+    width: 138px;
+    height: 138px;
+    right: 22px;
+    top: 64px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 24px rgba(173, 195, 215, .22));
+}
 .starship-render { position: absolute; z-index: 2; width: 300px; top: -8px; left: 67px; transform: rotate(12deg); transform-origin: center; filter: drop-shadow(0 26px 34px rgba(19,82,139,.28)); }
 .starship-render::after { content: ""; position: absolute; z-index: -1; width: 35px; height: 88px; left: 50%; bottom: -47px; border-radius: 50% 50% 80% 80%; background: linear-gradient(#f3ffff 0 5%, #83fff1 17%, rgba(49,157,255,.72) 47%, rgba(127,87,255,.14) 82%, transparent); filter: blur(3px); box-shadow: 0 10px 26px rgba(65,164,255,.26); transform: translateX(-50%); }
 .starship-render img { display: block; width: 100%; height: auto; }
@@ -507,3 +514,42 @@ img.planet-card { width: 184px; height: 184px; top: 13px; background: none !impo
 .ticket-status.is-error:not(:empty)::before { content: "!"; color: #ffb8b8; }
 @media (max-width: 1000px) { .flight-card { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .flight-card, .ticket-card { grid-template-columns: 1fr; } .flight-fare-choices { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+/* Custom scrollbar */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(74, 219, 211, .55) #081321;
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #081321;
+  border-left: 1px solid rgba(157, 190, 220, .06);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(74, 219, 211, .65),
+    rgba(71, 169, 255, .55)
+  );
+  border: 2px solid #081321;
+  border-radius: 999px;
+  transition: background .2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    #4adbd3,
+    #47a9ff
+  );
+}
+
+::-webkit-scrollbar-corner {
+  background: #081321;
+}
